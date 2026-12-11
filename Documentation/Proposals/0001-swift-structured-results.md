@@ -539,18 +539,23 @@ public struct Attachment: Payload, Sendable {
     public init(fileName: String)
 }
 
-public struct AttachmentFinalization: Payload, Sendable {
+public enum AttachmentFinalization: Payload, Sendable {
     public static let payloadTypeName = "AttachmentFinalization"
     public static let version: String? = "0.1.0"
 
-    public let size: Int?
-    public let discardReason: String?
+    /// The attachment was saved, and this is its size in bytes. 0 is an empty attachment.
+    case saved(size: Int)
+    /// The attachment was discarded and no data was saved. `reason` is a human-readable explanation.
+    case discarded(reason: String)
 
+    /// A finalization that discards the attachment.
     public init(discardReason: String)
 }
 ```
 
-Only discard finalizations can be created by producers. Finalizations with a `size` are recorded by the channel's `save` methods, which write the attachment's data into the artifact (see Attachment Files) and record the `AttachmentFinalization` before returning:
+`AttachmentFinalization` is an enum so that a finalization is either saved or discarded, never both or neither, including when decoded. Its encoded form is unchanged: a `size` property for `saved` and a `discardReason` property for `discarded`. Decoding a payload with both properties or neither fails.
+
+Producers can only discard attachments, which they do with `init(discardReason:)`. Finalizations with a `size` are recorded by the channel's `save` methods, and recording one with `Channel.record(event:)` is rejected. The `save` methods which write the attachment's data into the artifact (see Attachment Files) and record the `AttachmentFinalization` before returning:
 
 ```swift
 extension Channel {
