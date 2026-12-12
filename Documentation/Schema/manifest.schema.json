@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "x-version": "0.1.0",
+  "title": "Artifact Manifest",
+  "description": "The manifest, `ssr.json`, at the top level of an artifact. Its existence identifies a directory as a Structured Results artifact. Consumers read it first. Optional properties that have no value are omitted; consumers treat `null` as absent.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Version of the artifact layout, as major.minor.patch. Governs only the layout, not the stream or payload versions.",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "sessions": {
+      "type": "array",
+      "description": "The identifiers of the sessions the artifact contains. Normally one, but an artifact produced by merging lists each merged session. Set semantics: no duplicates. An artifact produced by merging multiple sessions is not written to further.",
+      "items": { "$ref": "event.schema.json#/$defs/Identifier" },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": ["version", "sessions"],
+  "additionalProperties": false
+}

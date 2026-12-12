@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "predefined-payloads.schema.json",
+  "title": "Predefined Payloads",
+  "description": "The payloads defined by Structured Results at version 0.1.0, as they appear in the `payload` of an event whose `payloadType` is exactly that payload's type. Each refers to `Payload` in event.schema.json, or to `ExtendedPayload` if it extends another payload. Which of them applies to an event depends on its `payloadType`, which these schemas leave to the validator, so extensions of these payloads and the vendors' own payloads aren't mistaken for them. Optional properties that have no value are omitted; consumers treat `null` as absent.",
+  "$defs": {
+    "Start": {
+      "x-version": "0.1.0",
+      "type": "object",
+      "allOf": [{ "$ref": "event.schema.json#/$defs/Payload" }],
+      "description": "Opens a span. The event's `id` identifies the span. `payloadType`: `[Start]`.",
+      "properties": {
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "Completion": {
+      "x-version": "0.1.0",
+      "type": "object",
+      "allOf": [{ "$ref": "event.schema.json#/$defs/Payload" }],
+      "description": "Closes the span identified by the event's `parentID`. A span has at most one Completion. `payloadType`: `[Completion]`.",
+      "properties": {
+        "outcome": { "$ref": "#/$defs/Outcome" },
+        "message": { "type": "string" }
+      },
+      "required": ["outcome"],
+      "additionalProperties": false
+    },
+    "Outcome": {
+      "type": "string",
+      "enum": ["succeeded", "failed", "interrupted"]
+    },
+    "Channel": {
+      "x-version": "0.1.0",
+      "type": "object",
+      "allOf": [{ "$ref": "event.schema.json#/$defs/ExtendedPayload" }],
+      "description": "The root of a producer's stream, and a span. Extends `Start`. `payloadType`: `[Start, Channel]`.",
+      "properties": {
+        "base": { "$ref": "#/$defs/Start" },
+        "processID": {
+          "type": "integer",
+          "description": "The producer's process identifier, for example a Unix or Windows process ID."
+        }
+      },
+      "required": ["base"],
+      "additionalProperties": false
+    },
+    "Attachment": {
+      "x-version": "0.1.0",
+      "type": "object",
+      "allOf": [{ "$ref": "event.schema.json#/$defs/Payload" }],
+      "description": "Declares an attachment, whose data is stored separately in `attachments/`. `payloadType`: `[Attachment]`.",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "description": "The attachment's file name. Its extension, if any, can be used to infer the type of data. It must not contain path separators.",
+          "pattern": "^[^/\\\\]*$"
+        }
+      },
+      "required": ["fileName"],
+      "additionalProperties": false
+    },
+    "AttachmentFinalization": {
+      "x-version": "0.1.0",
+      "type": "object",
+      "allOf": [{ "$ref": "event.schema.json#/$defs/Payload" }],
+      "description": "Finalizes the Attachment identified by the event's `parentID`: either saved, with its size, or discarded, with a reason. Exactly one of `size` and `discardReason` is present, and an Attachment has at most one finalization. `payloadType`: `[AttachmentFinalization]`.",
+      "oneOf": [
+        {
+          "properties": {
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The attachment was saved, and this is its size in bytes. 0 denotes an empty attachment."
+            }
+          },
+          "required": ["size"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "discardReason": {
+              "type": "string",
+              "description": "The attachment was discarded and no data was saved. A human-readable explanation."
+            }
+          },
+          "required": ["discardReason"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

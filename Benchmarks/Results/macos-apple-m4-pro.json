@@ -1,0 +1,2054 @@
+{
+  "benchmarks" : [
+    {
+      "name" : "write-path",
+      "notes" : [
+        "A recorded line is 295 bytes. The standalone steps use events with a monotonic time, which the recorder adds, so that they are encoded and written at that length.",
+        "Each latency statistic is taken for each round and the median reported. \"max\" is the median of the rounds' maximums, which is a single call each, and \"max of the worst round\" is the largest of them.",
+        "The control shows what appending to one file from several threads costs without a lock, encoding or checking, to tell the file's share of any fall in throughput from the recorder's."
+      ],
+      "rows" : [
+        {
+          "id" : "create",
+          "label" : "create the event and its payload (its identifier, three clock reads, and the message)",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                329.14792,
+                330.61083,
+                329.80333,
+                325.77959,
+                320.35959
+              ],
+              "unit" : "ns\/event",
+              "value" : 329.14792
+            }
+          ]
+        },
+        {
+          "id" : "encode",
+          "label" : "encode with a new JSONEncoder, as the recorder does",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                4155.02958,
+                4167.3825,
+                4165.81959,
+                4157.70417,
+                4210.9475
+              ],
+              "unit" : "ns\/event",
+              "value" : 4165.81959
+            }
+          ]
+        },
+        {
+          "id" : "write",
+          "label" : "write(2) of a line of 295 bytes to a file opened for appending",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                3596.43208,
+                3569.7125,
+                3699.935,
+                3624.54958,
+                3751.57167
+              ],
+              "unit" : "ns\/event",
+              "value" : 3624.54958
+            }
+          ]
+        },
+        {
+          "id" : "record",
+          "label" : "Channel.record(event:), with the event already made",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                10508.54333,
+                10321.68167,
+                10409.38375,
+                10772.9625,
+                10138.72708
+              ],
+              "unit" : "ns\/event",
+              "value" : 10409.38375
+            }
+          ]
+        },
+        {
+          "id" : "other",
+          "label" : "the rest of record(event:): checking the event, bookkeeping, and the lock (record, less encode and write)",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "unit" : "ns\/event",
+              "value" : 2619.014580000001
+            }
+          ]
+        },
+        {
+          "id" : "raw-append-1",
+          "label" : "control: write(2) only, 1 thread, no lock, encoding or checking",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                275617.0074297732,
+                277581.81619592215,
+                269217.86489368754,
+                273623.2645444446,
+                272320.7876571605
+              ],
+              "unit" : "events\/s",
+              "value" : 273623.2645444446
+            }
+          ]
+        },
+        {
+          "id" : "raw-append-2",
+          "label" : "control: write(2) only, 2 threads, no lock, encoding or checking",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                218725.17127547943,
+                218095.5812063221,
+                206453.7353009031,
+                210697.86821164392,
+                221259.21190741143
+              ],
+              "unit" : "events\/s",
+              "value" : 218095.5812063221
+            }
+          ]
+        },
+        {
+          "id" : "raw-append-4",
+          "label" : "control: write(2) only, 4 threads, no lock, encoding or checking",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                171970.47501167835,
+                171247.1350889447,
+                177484.3763831302,
+                172401.98386479833,
+                170110.62111672855
+              ],
+              "unit" : "events\/s",
+              "value" : 171970.47501167835
+            }
+          ]
+        },
+        {
+          "id" : "raw-append-8",
+          "label" : "control: write(2) only, 8 threads, no lock, encoding or checking",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                95083.02880889644,
+                93668.91420183785,
+                93615.92258817727,
+                94860.2240527347,
+                93808.63959005894
+              ],
+              "unit" : "events\/s",
+              "value" : 93808.63959005894
+            }
+          ]
+        },
+        {
+          "id" : "record-1",
+          "label" : "Channel.record(event:), 1 thread",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                97692.79340133791,
+                98351.40710996711,
+                99006.907109452,
+                98936.39252389249,
+                100305.94360998155
+              ],
+              "unit" : "events\/s",
+              "value" : 98936.39252389249
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                9.708,
+                9.667,
+                9.625,
+                9.667,
+                9.584
+              ],
+              "unit" : "µs",
+              "value" : 9.667
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                16.291,
+                14.708,
+                15.708,
+                14.458,
+                13.834
+              ],
+              "unit" : "µs",
+              "value" : 14.708
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                28.375,
+                29.333,
+                29.375,
+                26.458,
+                22.5
+              ],
+              "unit" : "µs",
+              "value" : 28.375
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                3113.291,
+                3544.583,
+                3675.542,
+                3037.958,
+                3152.083
+              ],
+              "unit" : "µs",
+              "value" : 3152.083
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 3675.542
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                10.147507674999083,
+                10.099552629998577,
+                10.034421695001694,
+                10.041811424998746,
+                9.903729574998682
+              ],
+              "unit" : "µs",
+              "value" : 10.041811424998746
+            }
+          ]
+        },
+        {
+          "id" : "record-2",
+          "label" : "Channel.record(event:), 2 threads",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                68919.36306090641,
+                69456.80339028075,
+                68290.1784061892,
+                64816.469735326806,
+                68835.05008831638
+              ],
+              "unit" : "events\/s",
+              "value" : 68835.05008831638
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                28.459,
+                28.333,
+                28.333,
+                29.708,
+                28.125
+              ],
+              "unit" : "µs",
+              "value" : 28.333
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                44.875,
+                45.541,
+                54.334,
+                60.459,
+                51.209
+              ],
+              "unit" : "µs",
+              "value" : 51.209
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                109.917,
+                118.666,
+                152.5,
+                165.708,
+                145.209
+              ],
+              "unit" : "µs",
+              "value" : 145.209
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                3549.834,
+                3074.416,
+                4405.75,
+                9788.792,
+                3400.917
+              ],
+              "unit" : "µs",
+              "value" : 3549.834
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 9788.792
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                28.880861654999368,
+                28.662459459999734,
+                29.15696440000009,
+                30.71955046499988,
+                28.907801569999936
+              ],
+              "unit" : "µs",
+              "value" : 28.907801569999936
+            }
+          ]
+        },
+        {
+          "id" : "record-4",
+          "label" : "Channel.record(event:), 4 threads",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                71218.76963209927,
+                71100.39761471804,
+                70468.82069591749,
+                71440.16874490767,
+                70908.44846243228
+              ],
+              "unit" : "events\/s",
+              "value" : 71100.39761471804
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                53.875,
+                54.416,
+                55.042,
+                54.041,
+                54.25
+              ],
+              "unit" : "µs",
+              "value" : 54.25
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                102.083,
+                102.167,
+                101.166,
+                100.084,
+                109.875
+              ],
+              "unit" : "µs",
+              "value" : 102.083
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                245.208,
+                216.833,
+                246.292,
+                221.583,
+                251.25
+              ],
+              "unit" : "µs",
+              "value" : 245.208
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                3529.041,
+                3353.167,
+                3370.791,
+                3710.208,
+                3349.25
+              ],
+              "unit" : "µs",
+              "value" : 3370.791
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 3710.208
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                55.91941461499947,
+                56.02641959500151,
+                56.487551780000224,
+                55.70325242499954,
+                56.1420760049995
+              ],
+              "unit" : "µs",
+              "value" : 56.02641959500151
+            }
+          ]
+        },
+        {
+          "id" : "record-8",
+          "label" : "Channel.record(event:), 8 threads",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                70419.74879603136,
+                68583.52279362905,
+                69972.54686250651,
+                70006.0740315094,
+                69026.59387582254
+              ],
+              "unit" : "events\/s",
+              "value" : 69972.54686250651
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                109.708,
+                113.5,
+                110.917,
+                110.833,
+                113.667
+              ],
+              "unit" : "µs",
+              "value" : 110.917
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                219.917,
+                224.75,
+                221.625,
+                218.959,
+                224.666
+              ],
+              "unit" : "µs",
+              "value" : 221.625
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                449.584,
+                597.375,
+                478.542,
+                418.167,
+                474.458
+              ],
+              "unit" : "µs",
+              "value" : 474.458
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                3375,
+                3566.167,
+                3238.792,
+                3588.292,
+                3714.792
+              ],
+              "unit" : "µs",
+              "value" : 3566.167
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 3714.792
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                113.05992231499916,
+                116.0852825250021,
+                113.74273680499903,
+                113.64329823000017,
+                115.33358267000087
+              ],
+              "unit" : "µs",
+              "value" : 113.74273680499903
+            }
+          ]
+        }
+      ],
+      "summary" : "What recording one event costs, and how recording scales with threads (one small event at a time)"
+    },
+    {
+      "name" : "batching",
+      "notes" : [
+        "Events are made before timing starts, so the times are those of recording them. The cost per thread includes waiting for the lock and the file."
+      ],
+      "rows" : [
+        {
+          "id" : "1-thread-batch-1",
+          "label" : "1 thread, batches of 1",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                100630.97928460875,
+                100575.32014895786,
+                98858.17366092298,
+                99760.52072992621,
+                97389.74386941947
+              ],
+              "unit" : "events\/s",
+              "value" : 99760.52072992621
+            },
+            {
+              "name" : "cost",
+              "rounds" : [
+                9937.29771,
+                9942.797085,
+                10115.50146,
+                10024.005415,
+                10268.021665
+              ],
+              "unit" : "ns\/event per thread",
+              "value" : 10024.005415
+            }
+          ]
+        },
+        {
+          "id" : "1-thread-batch-10",
+          "label" : "1 thread, batches of 10",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                169945.15657365922,
+                169604.63115893025,
+                167460.42910060353,
+                167172.28746942207,
+                168641.12041787582
+              ],
+              "unit" : "events\/s",
+              "value" : 168641.12041787582
+            },
+            {
+              "name" : "cost",
+              "rounds" : [
+                5884.25125,
+                5896.065415,
+                5971.5599999999995,
+                5981.852705,
+                5929.751875000001
+              ],
+              "unit" : "ns\/event per thread",
+              "value" : 5929.751875000001
+            }
+          ]
+        },
+        {
+          "id" : "1-thread-batch-100",
+          "label" : "1 thread, batches of 100",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                189073.66900999844,
+                189929.6604619103,
+                189003.26266976687,
+                189405.17187394752,
+                189019.58449588294
+              ],
+              "unit" : "events\/s",
+              "value" : 189073.66900999844
+            },
+            {
+              "name" : "cost",
+              "rounds" : [
+                5288.94375,
+                5265.10708,
+                5290.913954999999,
+                5279.686875,
+                5290.457085
+              ],
+              "unit" : "ns\/event per thread",
+              "value" : 5288.94375
+            }
+          ]
+        },
+        {
+          "id" : "4-thread-batch-1",
+          "label" : "4 threads, batches of 1",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                69004.84207770416,
+                68216.64935491826,
+                67076.41880094708,
+                68299.47762206597,
+                68670.45431742183
+              ],
+              "unit" : "events\/s",
+              "value" : 68299.47762206597
+            },
+            {
+              "name" : "cost",
+              "rounds" : [
+                57966.94665999999,
+                58636.71168,
+                59633.47584000001,
+                58565.60166000001,
+                58249.21415999999
+              ],
+              "unit" : "ns\/event per thread",
+              "value" : 58565.60166000001
+            }
+          ]
+        },
+        {
+          "id" : "4-thread-batch-10",
+          "label" : "4 threads, batches of 10",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                360736.66915405425,
+                344989.1261756106,
+                346509.52612121264,
+                357663.35824126,
+                348390.4540444231
+              ],
+              "unit" : "events\/s",
+              "value" : 348390.4540444231
+            },
+            {
+              "name" : "cost",
+              "rounds" : [
+                11088.420839999999,
+                11594.568340000002,
+                11543.694179999999,
+                11183.70084,
+                11481.370840000001
+              ],
+              "unit" : "ns\/event per thread",
+              "value" : 11481.370840000001
+            }
+          ]
+        },
+        {
+          "id" : "4-thread-batch-100",
+          "label" : "4 threads, batches of 100",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                477444.19348784024,
+                450653.5744292402,
+                458646.43118612276,
+                485214.2587653125,
+                456350.19823179493
+              ],
+              "unit" : "events\/s",
+              "value" : 458646.43118612276
+            },
+            {
+              "name" : "cost",
+              "rounds" : [
+                8377.9425,
+                8875.9975,
+                8721.314999999999,
+                8243.78082,
+                8765.19834
+              ],
+              "unit" : "ns\/event per thread",
+              "value" : 8721.314999999999
+            }
+          ]
+        }
+      ],
+      "summary" : "Recording small events one at a time, and in batches of 10 and 100"
+    },
+    {
+      "name" : "encoding",
+      "notes" : [
+        "Average line lengths in bytes: large payload 2316, small payload 290.",
+        "Each variant is checked to write the same JSON as the first before it is timed. It isn't the same bytes: the keys are in a different order."
+      ],
+      "rows" : [
+        {
+          "id" : "small-new-encoder",
+          "label" : "small payload: a new JSONEncoder for each event (what the recorder does)",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                4189.59083,
+                4183.74333,
+                4177.765,
+                4214.88625,
+                4197.5425
+              ],
+              "unit" : "ns\/event",
+              "value" : 4189.59083
+            }
+          ]
+        },
+        {
+          "id" : "small-reused-encoder",
+          "label" : "small payload: one JSONEncoder, reused",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                4048.805,
+                4018.03375,
+                4008.76666,
+                4036.63083,
+                4057.44166
+              ],
+              "unit" : "ns\/event",
+              "value" : 4036.63083
+            }
+          ]
+        },
+        {
+          "id" : "small-hand-envelope",
+          "label" : "small payload: hand-built envelope, payloadType with JSONEncoder",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                2742.44208,
+                2743.70625,
+                2764.37666,
+                2745.15333,
+                2761.63167
+              ],
+              "unit" : "ns\/event",
+              "value" : 2745.15333
+            }
+          ]
+        },
+        {
+          "id" : "small-hand-envelope-and-type",
+          "label" : "small payload: hand-built envelope, payloadType by hand",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                1523.81084,
+                1565.54166,
+                1531.52041,
+                1528.21625,
+                1491.53167
+              ],
+              "unit" : "ns\/event",
+              "value" : 1528.21625
+            }
+          ]
+        },
+        {
+          "id" : "large-new-encoder",
+          "label" : "large payload: a new JSONEncoder for each event (what the recorder does)",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                11759.92833,
+                11841.44792,
+                11840.5575,
+                11793.59166,
+                11886.81667
+              ],
+              "unit" : "ns\/event",
+              "value" : 11840.5575
+            }
+          ]
+        },
+        {
+          "id" : "large-reused-encoder",
+          "label" : "large payload: one JSONEncoder, reused",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                11726.82333,
+                11721.58208,
+                11691.30625,
+                11600.54208,
+                11604.16916
+              ],
+              "unit" : "ns\/event",
+              "value" : 11691.30625
+            }
+          ]
+        },
+        {
+          "id" : "large-hand-envelope",
+          "label" : "large payload: hand-built envelope, payloadType with JSONEncoder",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                10421.96334,
+                10472.43791,
+                10372.33958,
+                10431.0475,
+                10499.05541
+              ],
+              "unit" : "ns\/event",
+              "value" : 10431.0475
+            }
+          ]
+        },
+        {
+          "id" : "large-hand-envelope-and-type",
+          "label" : "large payload: hand-built envelope, payloadType by hand",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                9100.94792,
+                9024.32583,
+                9052.90958,
+                9027.90458,
+                9032.03625
+              ],
+              "unit" : "ns\/event",
+              "value" : 9032.03625
+            }
+          ]
+        }
+      ],
+      "summary" : "Encoding an event as one line of JSON, with the envelope built by JSONEncoder or by hand"
+    },
+    {
+      "name" : "locking",
+      "notes" : [
+        "The model has no checking or bookkeeping, so it is cheaper than Channel.record(event:), and what it shows about the recorder is only as good as the model.",
+        "Neither lock is fair. A call that waits a long time shows up in the maximum and the mean, not the median, so with encoding inside the lock a low median goes with a long worst case."
+      ],
+      "rows" : [
+        {
+          "id" : "1-mutex-outside",
+          "label" : "1 thread, pthread mutex, encoding outside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                114185.67673631725,
+                108244.32534157758,
+                113706.61998497478,
+                113690.78935513912,
+                113747.27530843107
+              ],
+              "unit" : "events\/s",
+              "value" : 113706.61998497478
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                8.458,
+                8.625,
+                8.459,
+                8.458,
+                8.458
+              ],
+              "unit" : "µs",
+              "value" : 8.458
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                12.792,
+                13.709,
+                12.875,
+                13.875,
+                12.709
+              ],
+              "unit" : "µs",
+              "value" : 12.875
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                19.916,
+                20.375,
+                19.875,
+                24.875,
+                21.125
+              ],
+              "unit" : "µs",
+              "value" : 20.375
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                1265.625,
+                1034.625,
+                1484.875,
+                827.458,
+                1476.291
+              ],
+              "unit" : "µs",
+              "value" : 1265.625
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 1484.875
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                8.680186809999208,
+                9.164151745000348,
+                8.716889490001938,
+                8.720064125001628,
+                8.713839220000787
+              ],
+              "unit" : "µs",
+              "value" : 8.716889490001938
+            }
+          ]
+        },
+        {
+          "id" : "1-mutex-inside",
+          "label" : "1 thread, pthread mutex, encoding inside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                113870.03173486616,
+                113771.43217564252,
+                112272.44480546273,
+                113711.25587234988,
+                113456.83109397913
+              ],
+              "unit" : "events\/s",
+              "value" : 113711.25587234988
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                8.458,
+                8.458,
+                8.459,
+                8.458,
+                8.458
+              ],
+              "unit" : "µs",
+              "value" : 8.458
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                13.375,
+                12.959,
+                13.292,
+                13.166,
+                13.042
+              ],
+              "unit" : "µs",
+              "value" : 13.166
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                24.458,
+                21.167,
+                22.208,
+                24.791,
+                21.791
+              ],
+              "unit" : "µs",
+              "value" : 22.208
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                910.25,
+                890.5,
+                1343.375,
+                676,
+                1844.459
+              ],
+              "unit" : "µs",
+              "value" : 910.25
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 1844.459
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                8.710100640000636,
+                8.718877119999814,
+                8.83232081499892,
+                8.724235970000189,
+                8.721185525000418
+              ],
+              "unit" : "µs",
+              "value" : 8.721185525000418
+            }
+          ]
+        },
+        {
+          "id" : "1-unfair-outside",
+          "label" : "1 thread, os_unfair_lock, encoding outside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                113652.41329437785,
+                113396.57176649322,
+                113936.2852410214,
+                111655.90408707816,
+                112242.1744429073
+              ],
+              "unit" : "events\/s",
+              "value" : 113396.57176649322
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                8.458,
+                8.5,
+                8.458,
+                8.541,
+                8.458
+              ],
+              "unit" : "µs",
+              "value" : 8.458
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                13.125,
+                13,
+                13.333,
+                13,
+                13.375
+              ],
+              "unit" : "µs",
+              "value" : 13.125
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                25.541,
+                22.042,
+                24.917,
+                22.708,
+                21.083
+              ],
+              "unit" : "µs",
+              "value" : 22.708
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                4882.916,
+                1021.292,
+                1476.542,
+                1064.5,
+                1662.416
+              ],
+              "unit" : "µs",
+              "value" : 1476.542
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 4882.916
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                8.725368470001396,
+                8.74562324499925,
+                8.702519260001143,
+                8.882142089999437,
+                8.806293720000038
+              ],
+              "unit" : "µs",
+              "value" : 8.74562324499925
+            }
+          ]
+        },
+        {
+          "id" : "1-unfair-inside",
+          "label" : "1 thread, os_unfair_lock, encoding inside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                114354.40861260229,
+                113441.41308550318,
+                112211.41674031205,
+                112906.43316863578,
+                113575.17713921446
+              ],
+              "unit" : "events\/s",
+              "value" : 113441.41308550318
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                8.458,
+                8.458,
+                8.5,
+                8.458,
+                8.458
+              ],
+              "unit" : "µs",
+              "value" : 8.458
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                12.667,
+                13.166,
+                13.375,
+                13.708,
+                13.041
+              ],
+              "unit" : "µs",
+              "value" : 13.166
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                19.584,
+                20.416,
+                23.167,
+                19.708,
+                20.417
+              ],
+              "unit" : "µs",
+              "value" : 20.416
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                922.166,
+                1341.583,
+                1209.292,
+                964.917,
+                1746.625
+              ],
+              "unit" : "µs",
+              "value" : 1209.292
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 1746.625
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                8.67499403500052,
+                8.745777025000713,
+                8.842233299999277,
+                8.786714344999785,
+                8.72293232000246
+              ],
+              "unit" : "µs",
+              "value" : 8.745777025000713
+            }
+          ]
+        },
+        {
+          "id" : "4-mutex-outside",
+          "label" : "4 threads, pthread mutex, encoding outside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                77200.4132315783,
+                76360.13144332168,
+                75087.60966058729,
+                75595.11666900705,
+                75687.60297000363
+              ],
+              "unit" : "events\/s",
+              "value" : 75687.60297000363
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                53.041,
+                53.125,
+                53.792,
+                53.417,
+                53.625
+              ],
+              "unit" : "µs",
+              "value" : 53.417
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                96.542,
+                94.833,
+                95.708,
+                92.666,
+                95.083
+              ],
+              "unit" : "µs",
+              "value" : 95.083
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                211.459,
+                185.291,
+                203.834,
+                176.291,
+                193.709
+              ],
+              "unit" : "µs",
+              "value" : 193.709
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                6093.625,
+                2158.5,
+                6894.791,
+                1026.333,
+                869.083
+              ],
+              "unit" : "µs",
+              "value" : 2158.5
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 6894.791
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                51.41301867499912,
+                52.044082404998726,
+                52.938740044999534,
+                52.60286150000097,
+                52.54949487499965
+              ],
+              "unit" : "µs",
+              "value" : 52.54949487499965
+            }
+          ]
+        },
+        {
+          "id" : "4-mutex-inside",
+          "label" : "4 threads, pthread mutex, encoding inside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                85516.16004221077,
+                86776.25821100005,
+                83322.3871671782,
+                86516.47730643059,
+                86326.76640182728
+              ],
+              "unit" : "events\/s",
+              "value" : 86326.76640182728
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                11.583,
+                11.542,
+                11.833,
+                11.542,
+                11.583
+              ],
+              "unit" : "µs",
+              "value" : 11.583
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                17.333,
+                16.5,
+                16.875,
+                16.625,
+                16.834
+              ],
+              "unit" : "µs",
+              "value" : 16.834
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                80.083,
+                62.042,
+                33.583,
+                158.416,
+                48.542
+              ],
+              "unit" : "µs",
+              "value" : 62.042
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                191452.292,
+                209842.791,
+                387030.042,
+                222305.125,
+                184104.25
+              ],
+              "unit" : "µs",
+              "value" : 209842.791
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 387030.042
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                42.281661044999716,
+                42.34335257500058,
+                45.11826717500046,
+                41.717049755000595,
+                42.963041414999545
+              ],
+              "unit" : "µs",
+              "value" : 42.34335257500058
+            }
+          ]
+        },
+        {
+          "id" : "4-unfair-outside",
+          "label" : "4 threads, os_unfair_lock, encoding outside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                75395.09740551804,
+                73562.7831967614,
+                76136.94466723753,
+                76090.77069981687,
+                75451.76273248854
+              ],
+              "unit" : "events\/s",
+              "value" : 75451.76273248854
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                40.25,
+                40.625,
+                39.917,
+                40.166,
+                40.125
+              ],
+              "unit" : "µs",
+              "value" : 40.166
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                68.958,
+                72.75,
+                70.459,
+                70.084,
+                69.292
+              ],
+              "unit" : "µs",
+              "value" : 70.084
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                897,
+                2247.708,
+                3140.541,
+                2523.084,
+                3182.583
+              ],
+              "unit" : "µs",
+              "value" : 2523.084
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                111141.542,
+                82626.417,
+                70792.75,
+                68038.292,
+                38706.417
+              ],
+              "unit" : "µs",
+              "value" : 70792.75
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 111141.542
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                52.52203098999904,
+                53.303971300000015,
+                51.006651329997275,
+                51.409285230001665,
+                51.87228066500036
+              ],
+              "unit" : "µs",
+              "value" : 51.87228066500036
+            }
+          ]
+        },
+        {
+          "id" : "4-unfair-inside",
+          "label" : "4 threads, os_unfair_lock, encoding inside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                86346.43879836862,
+                89503.56123884991,
+                88480.46796434702,
+                89454.13965803919,
+                87858.63413978957
+              ],
+              "unit" : "events\/s",
+              "value" : 88480.46796434702
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                11.542,
+                11,
+                11.208,
+                10.958,
+                11.333
+              ],
+              "unit" : "µs",
+              "value" : 11.208
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                16.458,
+                16.209,
+                16.833,
+                16.708,
+                17.042
+              ],
+              "unit" : "µs",
+              "value" : 16.708
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                26.833,
+                25.916,
+                28.417,
+                36.542,
+                50
+              ],
+              "unit" : "µs",
+              "value" : 28.417
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                1000555.125,
+                1337451.5,
+                1356989.292,
+                1398669.625,
+                1416210.292
+              ],
+              "unit" : "µs",
+              "value" : 1356989.292
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 1416210.292
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                39.78010425500005,
+                36.29686002000015,
+                36.866634125000296,
+                36.92412843999959,
+                37.824342909999785
+              ],
+              "unit" : "µs",
+              "value" : 36.92412843999959
+            }
+          ]
+        },
+        {
+          "id" : "8-mutex-outside",
+          "label" : "8 threads, pthread mutex, encoding outside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                75654.61097831625,
+                76203.11502141046,
+                74665.44631071921,
+                75517.30295546816,
+                74509.25642463048
+              ],
+              "unit" : "events\/s",
+              "value" : 75517.30295546816
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                107.709,
+                106.5,
+                108.458,
+                107.583,
+                108.291
+              ],
+              "unit" : "µs",
+              "value" : 107.709
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                200.875,
+                200.75,
+                204.125,
+                202,
+                202.166
+              ],
+              "unit" : "µs",
+              "value" : 202
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                349.083,
+                347,
+                420.916,
+                340.583,
+                370.083
+              ],
+              "unit" : "µs",
+              "value" : 349.083
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                2096.834,
+                1163.375,
+                5388.792,
+                1127.333,
+                1269.291
+              ],
+              "unit" : "µs",
+              "value" : 1269.291
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 5388.792
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                105.19440370499956,
+                104.45736333999879,
+                106.60108561999995,
+                105.45617347499942,
+                106.88504175000035
+              ],
+              "unit" : "µs",
+              "value" : 105.45617347499942
+            }
+          ]
+        },
+        {
+          "id" : "8-mutex-inside",
+          "label" : "8 threads, pthread mutex, encoding inside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                84356.24951692866,
+                85925.02605922376,
+                84825.55624358507,
+                82480.64811815238,
+                84245.53549693599
+              ],
+              "unit" : "events\/s",
+              "value" : 84356.24951692866
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                11.708,
+                11.625,
+                11.666,
+                11.917,
+                11.75
+              ],
+              "unit" : "µs",
+              "value" : 11.708
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                17.667,
+                16.625,
+                17.208,
+                16.75,
+                17
+              ],
+              "unit" : "µs",
+              "value" : 17
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                104.542,
+                40.333,
+                54.375,
+                34.708,
+                3436.292
+              ],
+              "unit" : "µs",
+              "value" : 54.375
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                493109.458,
+                546148.791,
+                560773.75,
+                673752.958,
+                472840.625
+              ],
+              "unit" : "µs",
+              "value" : 546148.791
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 673752.958
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                86.21990810000035,
+                78.35297354499946,
+                78.04500009999997,
+                84.37708209499996,
+                82.4364659849997
+              ],
+              "unit" : "µs",
+              "value" : 82.4364659849997
+            }
+          ]
+        },
+        {
+          "id" : "8-unfair-outside",
+          "label" : "8 threads, os_unfair_lock, encoding outside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                75176.93479864375,
+                73171.51471391135,
+                74077.6293338674,
+                74388.5954752035,
+                75434.78844054275
+              ],
+              "unit" : "events\/s",
+              "value" : 74388.5954752035
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                40.25,
+                40.791,
+                40.375,
+                40.583,
+                40.208
+              ],
+              "unit" : "µs",
+              "value" : 40.375
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                566.875,
+                484.541,
+                423.75,
+                89.916,
+                683.083
+              ],
+              "unit" : "µs",
+              "value" : 484.541
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                14619.916,
+                15660.458,
+                15459.958,
+                18912.625,
+                15258.875
+              ],
+              "unit" : "µs",
+              "value" : 15459.958
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                55388.667,
+                69166.041,
+                80917.333,
+                94550.583,
+                81168.917
+              ],
+              "unit" : "µs",
+              "value" : 80917.333
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 94550.583
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                100.1469529650011,
+                105.28045610000072,
+                102.33429238000068,
+                101.88392997500101,
+                99.82270160499799
+              ],
+              "unit" : "µs",
+              "value" : 101.88392997500101
+            }
+          ]
+        },
+        {
+          "id" : "8-unfair-inside",
+          "label" : "8 threads, os_unfair_lock, encoding inside the lock",
+          "metrics" : [
+            {
+              "name" : "throughput",
+              "rounds" : [
+                86622.0757876031,
+                84206.65869509176,
+                85309.19349777012,
+                85624.1510175448,
+                87759.8358609887
+              ],
+              "unit" : "events\/s",
+              "value" : 85624.1510175448
+            },
+            {
+              "name" : "p50",
+              "rounds" : [
+                11.458,
+                11.75,
+                11.625,
+                11.625,
+                11.25
+              ],
+              "unit" : "µs",
+              "value" : 11.625
+            },
+            {
+              "name" : "p99",
+              "rounds" : [
+                17.084,
+                16.709,
+                17.125,
+                16.917,
+                16.5
+              ],
+              "unit" : "µs",
+              "value" : 16.917
+            },
+            {
+              "name" : "p99.9",
+              "rounds" : [
+                31.292,
+                33,
+                31.375,
+                34.542,
+                27.375
+              ],
+              "unit" : "µs",
+              "value" : 31.375
+            },
+            {
+              "name" : "max",
+              "rounds" : [
+                1923575.167,
+                1650696.833,
+                1126036.084,
+                1360668.334,
+                1672644.416
+              ],
+              "unit" : "µs",
+              "value" : 1650696.833
+            },
+            {
+              "name" : "max of the worst round",
+              "unit" : "µs",
+              "value" : 1923575.167
+            },
+            {
+              "name" : "mean",
+              "rounds" : [
+                62.53283411000081,
+                65.29241738999976,
+                65.5094552149997,
+                66.93492071499995,
+                63.93836184000013
+              ],
+              "unit" : "µs",
+              "value" : 65.29241738999976
+            }
+          ]
+        }
+      ],
+      "summary" : "Appending encoded events to one file from several threads: where the encoding happens, and which lock"
+    },
+    {
+      "name" : "payload-type",
+      "notes" : [
+        "Each call builds the array of components, so the cost includes allocating it, not only checking whether the payload extends another.",
+        "Recording an event reads the payload's type three times (to check it, to track it, and to encode it), so the cost per event is three times these."
+      ],
+      "rows" : [
+        {
+          "id" : "plain",
+          "label" : "a payload that doesn't extend another",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                47.728,
+                48.309542,
+                46.9503545,
+                47.5040625,
+                48.298083
+              ],
+              "unit" : "ns\/call",
+              "value" : 47.728
+            }
+          ]
+        },
+        {
+          "id" : "extended",
+          "label" : "an extension of an extension",
+          "metrics" : [
+            {
+              "name" : "cost",
+              "rounds" : [
+                213.9631875,
+                223.3989375,
+                222.563917,
+                224.409875,
+                224.022479
+              ],
+              "unit" : "ns\/call",
+              "value" : 223.3989375
+            }
+          ]
+        }
+      ],
+      "summary" : "Reading the type of a payload through any Payload"
+    },
+    {
+      "name" : "attachment-memory",
+      "notes" : [
+        "The buffer is 400 MiB, all of it resident, and the baseline is the process with only the buffer, so a case that doesn't copy peaks a little above it, and a copy peaks about a buffer's size above that.",
+        "Needs about 800 MiB of memory, and writes 400 MiB to the temporary directory."
+      ],
+      "rows" : [
+        {
+          "id" : "baseline",
+          "label" : "baseline: the buffer is allocated and nothing is done with it",
+          "metrics" : [
+            {
+              "name" : "peak memory",
+              "rounds" : [
+                405.984375,
+                405.984375,
+                405.984375
+              ],
+              "unit" : "MiB",
+              "value" : 405.984375
+            }
+          ]
+        },
+        {
+          "id" : "channel-save",
+          "label" : "save(attachmentWithID:buffer:), which doesn't copy",
+          "metrics" : [
+            {
+              "name" : "peak memory",
+              "rounds" : [
+                406.421875,
+                406.421875,
+                406.421875
+              ],
+              "unit" : "MiB",
+              "value" : 406.421875
+            }
+          ]
+        },
+        {
+          "id" : "data-no-copy",
+          "label" : "Data(bytesNoCopy:) written exclusively, as the recorder does",
+          "metrics" : [
+            {
+              "name" : "peak memory",
+              "rounds" : [
+                406.078125,
+                406.078125,
+                406.078125
+              ],
+              "unit" : "MiB",
+              "value" : 406.078125
+            }
+          ]
+        },
+        {
+          "id" : "data-copy",
+          "label" : "Data(bytes:count:) written exclusively, which copies",
+          "metrics" : [
+            {
+              "name" : "peak memory",
+              "rounds" : [
+                806.09375,
+                806.09375,
+                806.09375
+              ],
+              "unit" : "MiB",
+              "value" : 806.09375
+            }
+          ]
+        }
+      ],
+      "summary" : "Peak resident memory of a process that saves a 400 MiB buffer as an attachment"
+    },
+    {
+      "name" : "attachment-copy",
+      "notes" : [
+        "Filesystem: apfs.",
+        "The time is the time for the call to return. Neither copy is flushed to disk, and the source was just written, so it is in the page cache, which helps the copy that reads it.",
+        "Free space is read a second after each copy, and includes anything else the machine writes meanwhile, so a value near zero, even a slightly negative one, means nothing was copied.",
+        "Needs about 5120 MiB of free space in the temporary directory."
+      ],
+      "rows" : [
+        {
+          "id" : "channel-save",
+          "label" : "Channel.save(attachmentWithID:filePath:)",
+          "metrics" : [
+            {
+              "name" : "time",
+              "rounds" : [
+                0.001000125,
+                0.000986208,
+                0.001057708
+              ],
+              "unit" : "s",
+              "value" : 0.001000125
+            },
+            {
+              "name" : "free space used",
+              "rounds" : [
+                -2.25390625,
+                0.01171875,
+                0.015625
+              ],
+              "unit" : "MiB",
+              "value" : 0.01171875
+            }
+          ]
+        },
+        {
+          "id" : "manual-copy",
+          "label" : "a copy that reads and writes the bytes",
+          "metrics" : [
+            {
+              "name" : "time",
+              "rounds" : [
+                0.508480125,
+                0.614293625,
+                0.618004917
+              ],
+              "unit" : "s",
+              "value" : 0.614293625
+            },
+            {
+              "name" : "free space used",
+              "rounds" : [
+                1025.80078125,
+                1023.95703125,
+                1023.984375
+              ],
+              "unit" : "MiB",
+              "value" : 1023.984375
+            }
+          ]
+        }
+      ],
+      "summary" : "Saving a 1024 MiB file of random data as an attachment, against copying it by hand"
+    }
+  ],
+  "environment" : {
+    "configuration" : "release",
+    "date" : "2026-12-11T23:00:58Z",
+    "efficiencyCores" : 4,
+    "lowPowerMode" : false,
+    "machine" : "Apple M4 Pro",
+    "operatingSystem" : "macOS 27.2 (26B118)",
+    "performanceCores" : 10,
+    "powerSource" : "AC power",
+    "processors" : 14,
+    "quick" : false,
+    "recorderRevision" : "b75e419",
+    "recorderSourcesModified" : false,
+    "swift" : "Apple Swift version 6.5 (swiftlang-6.5.0.111.5 clang-2300.0.111.2)",
+    "temporaryDirectory" : "\/var\/folders\/ym\/f_wkr_ns2w78bc1dhqkr1thc0000gn\/T\/",
+    "temporaryDirectoryFilesystem" : "apfs",
+    "thermalState" : "nominal"
+  },
+  "schemaVersion" : 1
+}
