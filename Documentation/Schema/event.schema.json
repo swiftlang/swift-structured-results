@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event.schema.json",
+  "x-version": "0.1.0",
+  "title": "Event",
+  "description": "A single line of an event stream after the header. An event carries these fields and nothing else; anything else a producer wants to record belongs in the payload. Optional properties that have no value are omitted; consumers treat `null` as absent. The shape of `payload` is determined by `payloadType`. The payloads that Structured Results defines are described by predefined-payloads.schema.json; the shape of any other payload is up to the vendor that defines it.",
+  "type": "object",
+  "properties": {
+    "id": { "$ref": "#/$defs/Identifier" },
+    "parentID": {
+      "$ref": "#/$defs/Identifier",
+      "description": "The identifier of this event's parent: another event's `id` in the same stream, or, for the stream's `Channel` event, the session identifier or the parent event in another stream. An event must appear in its stream after its parent."
+    },
+    "timestamp": {
+      "type": "number",
+      "description": "Wall-clock time in seconds, Unix epoch. Optional."
+    },
+    "monotonicTime": {
+      "type": "number",
+      "description": "Reading from a monotonic clock, in seconds, arbitrary epoch. Only comparable within one producer process. Optional."
+    },
+    "payloadType": { "$ref": "#/$defs/PayloadType" },
+    "payload": { "$ref": "#/$defs/Payload" }
+  },
+  "required": ["id", "parentID", "payloadType", "payload"],
+  "additionalProperties": false,
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "description": "A UUID in lowercase canonical form, `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. Producers must write lowercase so consumers can compare identifiers as exact strings.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "PayloadType": {
+      "type": "array",
+      "description": "The type ancestry of the payload, from the root (base) payload first to the most specific last. Component names are unique within a payloadType, which a JSON Schema can't express. Names without a period are reserved for Structured Results; any other name must contain a period.",
+      "items": { "$ref": "#/$defs/PayloadTypeComponent" },
+      "minItems": 1
+    },
+    "PayloadTypeComponent": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "description": "The version of the payload type, a SemVer string where possible. Optional."
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "Payload": {
+      "type": "object",
+      "description": "The body of an event, which must encode as a JSON object. Every payload is described by a schema that refers to this one, so that it is clear which types can be a payload: a type that is only used inside payloads, such as a shared structure, doesn't refer to it. Its shape is determined by the event's `payloadType`; see predefined-payloads.schema.json for the payloads that Structured Results defines."
+    },
+    "ExtendedPayload": {
+      "description": "A payload that extends another payload. The payload it extends is nested under `base`, which no other property of the extension may use, and the extension's own properties sit beside it. Extensions nest to any depth: each further component of `payloadType` adds one level of `base`. A schema for an extension refers to this one, then describes the extension's own properties.",
+      "allOf": [{ "$ref": "#/$defs/Payload" }],
+      "properties": {
+        "base": { "$ref": "#/$defs/Payload" }
+      },
+      "required": ["base"]
+    }
+  }
+}

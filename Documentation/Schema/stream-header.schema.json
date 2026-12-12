@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stream-header.schema.json",
+  "x-version": "0.1.0",
+  "title": "Event Stream Header",
+  "description": "The first line of every event stream (`<CHANNEL_ID>.jsonl`). It is not an Event and is never part of the event tree. It is the authoritative source of the stream's identity: consumers rely on it, not on the file name or the artifact the file is in. Optional properties that have no value are omitted; consumers treat `null` as absent.",
+  "type": "object",
+  "properties": {
+    "ssrStreamVersion": {
+      "type": "string",
+      "description": "Version of the event stream format, a Semantic Versioning (SemVer) string. Governs the header, the fields of the event, and the encoding of the stream.",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "sessionID": {
+      "$ref": "event.schema.json#/$defs/Identifier",
+      "description": "The identifier of the session the stream belongs to. For a nested channel this is the session of the enclosing channel, not the `parentID` of the `Channel` event. For a top-level channel it equals the `Channel` event's `parentID`."
+    },
+    "channelID": {
+      "$ref": "event.schema.json#/$defs/Identifier",
+      "description": "The identifier of the channel that wrote the stream. Once the channel is started, it is the `id` of the stream's `Channel` event."
+    }
+  },
+  "required": ["ssrStreamVersion", "sessionID", "channelID"],
+  "additionalProperties": false
+}
