@@ -252,12 +252,18 @@ All variation in the stream is provided by the payload – the typed body an eve
 
 Examples use reverse-DNS names under `com.example.` and `org.example.` for vendor payloads. In prose and tables, those names are shortened by omitting the prefix, so `com.example.Issue` is written `Issue`.
 
-`Payload` is a protocol that any `Codable`, `Sendable` type can conform to. Its additional requirements identify the type:
+`Payload` is a protocol that any `Codable`, `Sendable` type can conform to. Its additional requirements identify the type, and name the payload it extends, if any:
 
 ```swift
-public protocol Payload: Codable, Sendable {
+public protocol Payload<Base>: Codable, Sendable {
+    /// The payload being extended, or `RootPayload` if this payload extends nothing.
+    associatedtype Base: Payload = RootPayload
+
     static var payloadTypeName: String { get }
     static var version: String? { get }
+
+    /// The payload being extended.
+    var base: Base { get }
 }
 ```
 
@@ -272,21 +278,17 @@ static let version: String? = nil       // a payload without a version
 
 A payload must encode as a JSON object, because extended payloads nest their base payload inside an object and consumers preserve undecoded data by property name (see Type Resolution).
 
-Payloads can extend other payloads. A payload that extends another conforms to `ExtendedPayload`, which adds a `base` property holding an instance of the payload being extended:
+Payloads can extend other payloads. A payload that extends another names it as its `Base`, as in `struct TaggedIssue: Payload<Issue>`, and holds an instance of it in a `base` property. An extended payload is serialized as `{"base": <base payload>, <additional data>}`.
+
+A payload that doesn't extend anything leaves `Base` as its default, `RootPayload`, a sentinel type that stands for the absence of a base. Such a payload needs no `base` property, because the protocol supplies one, and only serializes its own properties. `RootPayload` contributes no component to `payloadType` and isn't a payload to record: a channel rejects an event whose payload is a `RootPayload`. Using one sentinel means every payload conforms to the same protocol, whether or not it extends another.
 
 ```swift
-/// Allows declaring custom payloads that extend known payloads.
-///
-/// An extended payload is serialized as `{"base": <base payload>, <additional data>}`.
-public protocol ExtendedPayload<BasePayload>: Payload where BasePayload: Payload {
-    associatedtype BasePayload
-
-    /// The payload being extended.
-    var base: BasePayload { get }
+public struct RootPayload: Payload {
+    public init()
 }
 ```
 
-A payload that doesn't extend anything conforms only to `Payload` and only serializes its own properties. An extended payload nests its base payload under the key `base` and uses that key for nothing else; its own properties must have other names.
+An extended payload nests its base payload under the key `base` and uses that key for nothing else; its own properties must have other names.
 
 #### Payload Type
 
@@ -322,7 +324,9 @@ extension Payload {
 }
 ```
 
-A `PayloadType` encodes as the bare array of components shown above. For a payload that conforms only to `Payload`, `payloadType` has a single component built from its `payloadTypeName` and `version`. The payload type of an extended payload is formed by appending its component to the payload type of its `BasePayload`. For example, the predefined `Channel` payload is an `ExtendedPayload` whose `BasePayload` is `Start`, so its payload type is `[Start, Channel]`.
+A `PayloadType` encodes as the bare array of components shown above. The payload type of a payload is formed by appending its own component, built from its `payloadTypeName` and `version`, to the payload type of its `Base`. A payload whose `Base` is `RootPayload` therefore has a single component, and `RootPayload` itself has none. For example, the predefined `Channel` payload has `Start` as its `Base`, so its payload type is `[Start, Channel]`.
+
+A payload can't extend itself, as stated above, so following `Base` from any payload must reach `RootPayload` without repeating a type. If it doesn't, for example because a type names itself as its `Base`, the payload is malformed. A channel rejects an event with such a payload, throwing `RecorderError.invalidEvent`, before the event is encoded. Reading `payloadType` from a malformed payload type directly is a programmer error and traps.
 
 #### Payload Extension
 
@@ -373,7 +377,7 @@ struct Issue: Payload {
     var message: String
 }
 
-struct TaggedIssue: ExtendedPayload<Issue> {
+struct TaggedIssue: Payload<Issue> {
     static let payloadTypeName = "com.example.TaggedIssue"
     static let version: String? = nil
 
@@ -381,7 +385,7 @@ struct TaggedIssue: ExtendedPayload<Issue> {
     var tags: [String]
 }
 
-struct ContextualIssue: ExtendedPayload<TaggedIssue> {
+struct ContextualIssue: Payload<TaggedIssue> {
     static let payloadTypeName = "com.example.ContextualIssue"
     static let version: String? = nil
 
@@ -413,10 +417,10 @@ An event carrying a `ContextualIssue` is written with one level of `base` nestin
 }
 ```
 
-Because `base` is a requirement of `ExtendedPayload`, a type that already has a property named `base` can't conform directly. To use such a type to extend a base payload, create a wrapper that conforms to `ExtendedPayload` and holds the existing type as a property next to `base`:
+Because `base` is a requirement of `Payload`, a type that already has a property named `base` can't conform directly. To use such a type to extend a base payload, create a wrapper that conforms to `Payload` and holds the existing type as a property next to `base`:
 
 ```swift
-struct LegacyTriagedDiagnostic: ExtendedPayload<SomeDiagnostic> {
+struct LegacyTriagedDiagnostic: Payload<SomeDiagnostic> {
     static let payloadTypeName = "com.example.LegacyTriagedDiagnostic"
     static let version: String? = "1.0.0"
 
@@ -496,7 +500,7 @@ This proposal includes these predefined payloads, each at version `0.1.0`:
 
 - `Start` - Opens a span. Carries an optional message. The event's id identifies the span. See Spans and Instant Events.
 - `Completion` - Closes its parent span (as specified by its parent id). Has an outcome, and an optional message. See Spans and Instant Events.
-- `Channel` - Root of a producer's stream, and a span. An `ExtendedPayload` of `Start`. Its Swift type is `ChannelPayload`; see Channels.
+- `Channel` - Root of a producer's stream, and a span. Extends `Start`. Its Swift type is `ChannelPayload`; see Channels.
 - `Attachment` - Declares an attachment with a `fileName`. The `fileName` must not contain path separators (`/` or `\`); an `Attachment` whose `fileName` does is invalid. See Attachments.
 - `AttachmentFinalization` - Finalizes a previously declared attachment (see Attachments). Its parent is the `Attachment` event being finalized. Exactly one of the following properties is present:
   - `size` - the attachment was saved, and this is its size in bytes. A size of 0 is valid and denotes an empty attachment.
@@ -660,7 +664,7 @@ Here is an example of the `Channel` event (`monotonicTime` omitted for brevity) 
 The channel creates the payload when it starts and sets `processID` to the producer's process ID, from `getpid()` on Unix or `GetCurrentProcessId()` on Windows. `processID` is an `Int` so that it can hold either: a Windows process ID is an unsigned 32-bit `DWORD`, which doesn't always fit in an `Int32`.
 
 ```swift
-public struct ChannelPayload: ExtendedPayload<Start>, Sendable {
+public struct ChannelPayload: Payload<Start>, Sendable {
     public static let payloadTypeName = "Channel"
     public static let version: String? = "0.1.0"
 
