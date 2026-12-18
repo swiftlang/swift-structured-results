@@ -755,7 +755,7 @@ It writes this stream to `c0ffee00-1b0a-4998-8877-665544332211.jsonl`, and the a
 
 #### Unfinished Channels
 
-A channel without a Completion is unfinished: the producer crashed, was killed, or its stream was truncated. Its events remain valid and should be included in consumer processing, but the consumer can't tell whether the producer reported everything. A stream that is empty or contains only the header is also a valid unfinished stream: the channel was initialized but never started, or the producer crashed before writing the `Channel` event.
+A channel without a Completion is unfinished: the producer crashed, was terminated, or its stream was truncated. Its events remain valid and should be included in consumer processing, but the consumer can't tell whether the producer reported everything. A stream that is empty or contains only the header is also a valid unfinished stream: the channel was initialized but never started, or the producer crashed before writing the `Channel` event.
 
 An `Attachment` with no `AttachmentFinalization` is interpreted as described under Attachments.
 
